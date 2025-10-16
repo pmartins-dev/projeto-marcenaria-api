@@ -3,7 +3,7 @@ const app = express();
 const PORT = 3000;
 
 // Importa a rota de materiais
-const materialRoutes = require('./routes/materialRoutes');
+const materialRoutes = require('./src/routes/materialRoutes');
 
 app.get('/', (req, res)=>{
     res.send(' A API da Marcenaria está funcionado!');

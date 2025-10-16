@@ -1,12 +1,29 @@
 // src/config/database.js
+const sql = require('mssql');
 
-// Informações para se conectar ao banco de dados que JÁ CRIAMOS
-const dbConfig = {
-    host: 'localhost',
-    user: 'root',
-    password: 'sua-senha-aqui',
-    database: 'marcenaria_db'
+// Configurações de conexão para o SQL Server
+const config = {
+    user: 'sa',
+    password: '77553322',
+    server: 'localhost',
+    database: 'marcenaria_db',
+    options: {
+        encrypt: false,
+        trustServerCertificate: true, // Necessário por causa do erro de certificado que vimos
+        instanceName: 'SQLEXPRESS'   // <-- MUITO IMPORTANTE! Informa o nome da sua instância
+    }
 };
 
-// Código para usar essas informações e estabelecer a conexão...
-// Veremos isso em mais detalhes na parte de "Persistência de Dados".
+async function getConnection() {
+    try {
+        const pool = await sql.connect(config);
+        return pool;
+    } catch (error) {
+        console.error('Erro ao conectar ao SQL Server:', error);
+    }
+}
+
+module.exports = {
+    sql,
+    getConnection
+};
