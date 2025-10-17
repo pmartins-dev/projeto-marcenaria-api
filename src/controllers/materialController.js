@@ -1,55 +1,92 @@
 // src/controllers/materialController.js
 
-const { sql, getConnection } = require('../config/database');
+// Importa o materialModel
+const materialModel = require('../models/materialModel');
 
+// Controller para listar todos os materiais
 const listarMateriais = async (req, res) => {
-    // ... seu código para listar materiais continua aqui, sem alterações
     try {
-        const pool = await getConnection();
-        // Adiciona esta verificação!
-        if (!pool) {
-            return res.status(500).json({ message: 'Erro crítico: a conexão com o banco de dados falhou.' });
-        }
-        const result = await pool.request().query('SELECT * FROM Materiais');
-        res.json(result.recordset);
+        // Pede ao Model para buscar os dados
+        const materiais = await materialModel.buscarTodos();
+        res.json(materiais);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ message: 'Erro ao buscar materiais' });
     }
 };
 
-// Função para criar um novo material
-const criarMaterial = async (req, res) => {
-    // Pega os dados enviados no corpo (body) da requisição
-    const { nome, preco, unidade_medida } = req.body;
-
-    // Validação simples para ver se os dados necessários foram enviados
-    if (!nome || !preco) {
-        return res.status(400).json({ message: 'Nome e preço são campos obrigatórios.' });
-    }
-
+// Controller para obter um material por ID
+const obterMaterialPorId = async (req, res) => {
     try {
-        const pool = await getConnection();
-        if (!pool) {
-            return res.status(500).json({ message: 'Erro crítico: a conexão com o banco de dados falhou.' });
+        const { id } = req.params;
+        const material = await materialModel.buscarPorId(id);
+        if (material) {
+            res.json(material);
+        } else {
+            res.status(444).json({ message: 'Material não encontrado.' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Erro ao buscar material.' });
+    }
+};
+
+// Controller para criar um novo material
+const criarMaterial = async (req, res) => {
+    try {
+        const { nome, preco, unidade_medida } = req.body;
+        if (!nome || !preco) {
+            return res.status(400).json({ message: 'Nome e preço são campos obrigatórios.' });
+        }
+        // Pede ao Model para criar o novo material no banco
+        const novoMaterial = await materialModel.criar(nome, preco, unidade_medida);
+        res.status(201).json({ message: 'Material cadastrado com sucesso!', novoMaterial });
+    } catch (error) {
+        res.status(500).json({ message: 'Erro ao cadastrar material' });
+    }
+};
+
+// Controller para atualizar um material existente
+const atualizarMaterial = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const dadosDoMaterial = req.body;
+
+        // Validação simples
+        if (!dadosDoMaterial.nome || !dadosDoMaterial.preco) {
+            return res.status(400).json({ message: 'Nome e preço são campos obrigatórios.' });
         }
 
-        // Executa a consulta SQL para inserir o novo material
-        await pool.request()
-            .input('nome', sql.VarChar(100), nome)
-            .input('preco', sql.Decimal(10, 2), preco)
-            .input('unidade_medida', sql.VarChar(20), unidade_medida)
-            .query('INSERT INTO Materiais (nome, preco, unidade_medida) VALUES (@nome, @preco, @unidade_medida)');
+        const linhasAfetadas = await materialModel.atualizar(id, dadosDoMaterial);
 
-        // Retorna uma resposta de sucesso (201 Created)
-        res.status(201).json({ message: 'Material cadastrado com sucesso!' });
+        if (linhasAfetadas > 0) {
+            res.json({ message: 'Material atualizado com sucesso!' });
+        } else {
+            res.status(404).json({ message: 'Material não encontrado para atualização.' });
+        }
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Erro ao cadastrar material' });
+        res.status(500).json({ message: 'Erro ao atualizar material.' });
+    }
+};
+
+//
+const deletarMaterial = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const linhasAfetadas = await materialModel.deletar(id);
+
+        if (linhasAfetadas > 0) {
+            res.json({ message: 'Material deletado com sucesso!' });
+        } else {
+            res.status(404).json({ message: 'Material não encontrado para exclusão.' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Erro ao deletar material.' });
     }
 };
 
 module.exports = {
     listarMateriais,
-    criarMaterial 
+    obterMaterialPorId,
+    criarMaterial,
+    atualizarMaterial,
+    deletarMaterial
 };
