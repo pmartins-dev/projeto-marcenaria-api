@@ -8,5 +8,8 @@ const materialController = require('../controllers/materialController');
 // Quando essa rota for acessada, a função 'listarMateriais' do controller será executada
 router.get('/', materialController.listarMateriais);
 
+// Rota para POST /materiais (Criar um novo)
+router.post('/', materialController.criarMaterial);
+
 // Exporta o router para ser usado no app.js
 module.exports = router;

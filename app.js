@@ -2,6 +2,9 @@ const express = require('express');
 const app = express();
 const PORT = 3000;
 
+// Middleware para o Express entender JSON no corpo das requisições
+app.use(express.json());
+
 // Importa a rota de materiais
 const materialRoutes = require('./src/routes/materialRoutes');
 

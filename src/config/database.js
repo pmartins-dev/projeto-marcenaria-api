@@ -2,21 +2,20 @@
 const sql = require('mssql');
 
 // Configurações de conexão para o SQL Server
-const config = {
+const CONFIG = {
     user: 'sa',
-    password: '77553322',
+    password: 'Admin123',
     server: 'localhost',
     database: 'marcenaria_db',
     options: {
         encrypt: false,
-        trustServerCertificate: true, // Necessário por causa do erro de certificado que vimos
-        instanceName: 'SQLEXPRESS'   // <-- MUITO IMPORTANTE! Informa o nome da sua instância
+        trustServerCertificate: true,
     }
 };
 
 async function getConnection() {
     try {
-        const pool = await sql.connect(config);
+        const pool = await sql.connect(CONFIG);
         return pool;
     } catch (error) {
         console.error('Erro ao conectar ao SQL Server:', error);
