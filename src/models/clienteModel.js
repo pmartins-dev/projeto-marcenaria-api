@@ -34,49 +34,53 @@ const clienteModel = {
         try {
             const pool = await getConnection();
             const result = await pool.request()
-                .input('nomeParam', sql.VarChar(100), nome)
-                .input('telefoneParam', sql.Decimal(10, 2), telefone)
-                .input('emailParam', sql.VarChar(20), unidade_medida)
-                .query('INSERT INTO Materiais (nome, preco, unidade_medida) OUTPUT INSERTED.id VALUES (@nomeParam, @precoParam, @unidadeParam)');
+                .input('nomeParam', sql.VarChar(150), nome)
+                .input('telefoneParam', sql.VarChar(20), telefone)
+                .input('emailParam', sql.VarChar(100), email)
+                .input('enderecoParam', sql.VarChar(255), endereco)
+                .input('tipo_residenciaParam', sql.VarChar(50), tipo_residencia)
+                .query('INSERT INTO Clientes (nome, telefone, email, endereco, tipo_residencia) OUTPUT INSERTED.id VALUES (@nomeParam, @telefoneParam, @emailParam, @enderecoParam, @tipo_residenciaParam)');
             return result.recordset[0]; // Retorna o objeto com o novo ID
         } catch (error) {
-            console.error('Erro no model ao criar material:', error);
+            console.error('Erro no model ao criar clientes:', error);
             throw error;
         }
     },
 
-    // Função para atualizar um material existente
-    atualizar: async (id, dadosDoMaterial) => {
+    // Função para atualizar um cliente existente
+    atualizar: async (id, dadosDoCliente) => {
         try {
-            const { nome, preco, unidade_medida } = dadosDoMaterial;
+            const { nome, telefone, email, endereco, tipo_residencia } = dadosDoCliente;
             const pool = await getConnection();
             const result = await pool.request()
                 .input('idParam', sql.UniqueIdentifier, id)
-                .input('nomeParam', sql.VarChar(100), nome)
-                .input('precoParam', sql.Decimal(10, 2), preco)
-                .input('unidadeParam', sql.VarChar(20), unidade_medida)
-                .query('UPDATE Materiais SET nome = @nomeParam, preco = @precoParam, unidade_medida = @unidadeParam WHERE id = @idParam');
+                .input('nomeParam', sql.VarChar(150), nome)
+                .input('telefoneParam', sql.VarChar(20), telefone)
+                .input('emailParam', sql.VarChar(100), email)
+                .input('enderecoParam', sql.VarChar(255), endereco)
+                .input('tipo_residenciaParam', sql.VarChar(50), tipo_residencia)
+                .query('UPDATE Clientes SET nome = @nomeParam, telefone = @telefoneParam, email = @emailParam, endereco = @enderecoParam, tipo_residencia = @tipo_residenciaParam WHERE id = @idParam');
             
             // Retorna o número de linhas afetadas. Se for 1, a atualização funcionou.
             return result.rowsAffected[0];
         } catch (error) {
-            console.error('Erro no model ao atualizar material:', error);
+            console.error('Erro no model ao atualizar cliente:', error);
             throw error;
         }
     },
 
-    // Função para deletar um material pelo seu ID
+    // Função para deletar um cliente pelo seu ID
     deletar: async (id) => {
         try {
             const pool = await getConnection();
             const result = await pool.request()
                 .input('idParam', sql.UniqueIdentifier, id)
-                .query('DELETE FROM Materiais WHERE id = @idParam');
+                .query('DELETE FROM Clientes WHERE id = @idParam');
             
             // Retorna o número de linhas afetadas. Se for 1, a exclusão funcionou.
             return result.rowsAffected[0];
         } catch (error) {
-            console.error('Erro no model ao deletar material:', error);
+            console.error('Erro no model ao deletar cliente:', error);
             throw error;
         }
     }

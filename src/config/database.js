@@ -6,7 +6,7 @@ const CONFIG = {
     user: 'sa',
     password: 'Admin123',
     server: 'localhost',
-    database: 'marcenaria_db',
+    database: 'marcenariaDB',
     options: {
         encrypt: false,
         trustServerCertificate: true,

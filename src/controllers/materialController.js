@@ -3,7 +3,7 @@
 // Importa o materialModel
 const materialModel = require('../models/materialModel');
 
-// Controller para listar todos os materiais
+// Controller para listar todos os materiais GET /materiais
 const listarMateriais = async (req, res) => {
     try {
         // Pede ao Model para buscar os dados
@@ -14,7 +14,7 @@ const listarMateriais = async (req, res) => {
     }
 };
 
-// Controller para obter um material por ID
+// Controller para obter um material por ID GET /materiais/:id
 const obterMaterialPorId = async (req, res) => {
     try {
         const { id } = req.params;
@@ -32,12 +32,12 @@ const obterMaterialPorId = async (req, res) => {
 // Controller para criar um novo material
 const criarMaterial = async (req, res) => {
     try {
-        const { nome, preco, unidade_medida } = req.body;
-        if (!nome || !preco) {
+        const { nomeMaterial, precoMaterial, unidadeMedida } = req.body;
+        if (!nomeMaterial || !precoMaterial) {
             return res.status(400).json({ message: 'Nome e preço são campos obrigatórios.' });
         }
         // Pede ao Model para criar o novo material no banco
-        const novoMaterial = await materialModel.criar(nome, preco, unidade_medida);
+        const novoMaterial = await materialModel.criar(nomeMaterial, precoMaterial, unidadeMedida);
         res.status(201).json({ message: 'Material cadastrado com sucesso!', novoMaterial });
     } catch (error) {
         res.status(500).json({ message: 'Erro ao cadastrar material' });
@@ -48,20 +48,21 @@ const criarMaterial = async (req, res) => {
 const atualizarMaterial = async (req, res) => {
     try {
         const { id } = req.params;
-        const dadosDoMaterial = req.body;
+        
+        // const dadosDoMaterial = req.body;
 
-        // Validação simples
-        if (!dadosDoMaterial.nome || !dadosDoMaterial.preco) {
-            return res.status(400).json({ message: 'Nome e preço são campos obrigatórios.' });
-        }
+        // // Validação simples
+        // if (!dadosDoMaterial.nome || !dadosDoMaterial.preco) {
+        //     return res.status(400).json({ message: 'Nome e preço são campos obrigatórios.' });
+        // }
 
-        const linhasAfetadas = await materialModel.atualizar(id, dadosDoMaterial);
+        // const linhasAfetadas = await materialModel.atualizar(id, dadosDoMaterial);
 
-        if (linhasAfetadas > 0) {
-            res.json({ message: 'Material atualizado com sucesso!' });
-        } else {
-            res.status(404).json({ message: 'Material não encontrado para atualização.' });
-        }
+        // if (linhasAfetadas > 0) {
+        //     res.json({ message: 'Material atualizado com sucesso!' });
+        // } else {
+        //     res.status(404).json({ message: 'Material não encontrado para atualização.' });
+        // }
     } catch (error) {
         res.status(500).json({ message: 'Erro ao atualizar material.' });
     }

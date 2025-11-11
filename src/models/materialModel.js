@@ -21,7 +21,7 @@ const materialModel = {
             const pool = await getConnection();
             const result = await pool.request()
                 .input('idParam', sql.UniqueIdentifier, id)
-                .query('SELECT * FROM Materiais WHERE id = @idParam');
+                .query('SELECT * FROM Materiais WHERE id = @idMaterial');
             return result.recordset[0]; // Retorna o primeiro resultado
         } catch (error) {
             console.error('Erro no model ao buscar material por ID:', error);
@@ -30,13 +30,13 @@ const materialModel = {
     },
 
     // Função para criar um novo material
-    criar: async (nome, preco, unidade_medida) => {
+    criar: async (nomeMaterial, precoMaterial, unidadeMedida) => {
         try {
             const pool = await getConnection();
             const result = await pool.request()
-                .input('nomeParam', sql.VarChar(100), nome)
-                .input('precoParam', sql.Decimal(10, 2), preco)
-                .input('unidadeParam', sql.VarChar(20), unidade_medida)
+                .input('nomeMaterial', sql.VarChar(100), nomeMaterial)
+                .input('precoMaterial', sql.Decimal(10, 2), precoMaterial)
+                .input('unidadeMedida', sql.VarChar(20), unidadeMedida)
                 .query('INSERT INTO Materiais (nome, preco, unidade_medida) OUTPUT INSERTED.id VALUES (@nomeParam, @precoParam, @unidadeParam)');
             return result.recordset[0]; // Retorna o objeto com o novo ID
         } catch (error) {
